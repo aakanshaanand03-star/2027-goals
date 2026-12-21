@@ -35,6 +35,8 @@ phase goal forward, and finishing phase goals moves the yearly goal forward.
 | Extras in version 1 | **Goal categories, habits & streaks, phase review, AI goal breakdown.** |
 | Look and feel | **Clean and minimal, with smooth animations and gentle motivation.** |
 | Which year? | Built for any year, defaulting to 2027. |
+| Who can see/edit a plan? | **Only the user.** The developer controls the code, never the data (section 9). |
+| Who pays for AI? | **The user, with their own API key.** The developer's key is never used (section 9.3). |
 
 ---
 
@@ -137,7 +139,7 @@ Calculated, not stored:
    "Review this phase" button.
 3. **Today** — greeting + quote, habits row with streaks, the daily list, a date picker,
    and the current phase's goals on the side so tasks can be linked quickly.
-4. **Settings** — phase template, categories, theme (light/dark), export/import.
+4. **Settings** — phase template, categories, theme (light/dark), export/import, AI key.
 
 Mobile-first layout: bottom tab bar (Year · Phases · Today) on phones, side bar on desktop.
 
@@ -153,24 +155,62 @@ Mobile-first layout: bottom tab bar (Year · Phases · Today) on phones, side ba
 | State | **Zustand** | Simple store for goals, phases, tasks and habits. |
 | Dates | **date-fns** | Reliable date maths for phases, days and streaks. |
 | Storage v1 | **localStorage** | No server or login needed; works offline. |
-| AI | **Claude API**, called from one small **Vercel serverless function** | The API key must stay secret, so it lives on the server, never in the browser code. The function asks Claude for a structured JSON answer (phase goals + tasks + habits) that the app turns into cards. |
-| Hosting | **Vercel** | Free, deploys from GitHub on every push, and runs the AI function. |
+| AI | **Claude API**, with the **user's own API key** (see section 9) | No server and no cost to the developer. The app asks Claude for a structured JSON answer (phase goals + tasks + habits) that it turns into cards. |
+| Hosting | **Vercel** | Free, deploys from GitHub on every push. Serves the app only; it stores no user data. |
 | Storage v2 | **Supabase** (Postgres + login) | Accounts and sync across devices. |
 | Tests | **Vitest** + **Playwright** | Unit tests for phase/streak/progress rules; one end-to-end test of the main flow. |
 
 The storage is hidden behind one small "repository" module, so switching from
 localStorage to Supabase later changes one file, not the whole app.
 
-**Why AI needs a tiny server even in a "browser-only" app:** anyone can read the code
-a website sends to the browser. If the Claude API key were in that code, anyone could
-copy it and use it at your cost. So the app's data stays in the browser, but the
-single "ask Claude" request goes through a small function on Vercel that keeps the key.
-Without the key set up, the rest of the app still works; the ✨ button just shows a
-friendly "AI not set up" message.
+---
+
+## 9. Privacy, security and cost protection
+
+Two promises the app makes:
+
+1. **Only the user can see and edit their plan.** The developer cannot read or change it.
+2. **Nobody can run up costs on the developer's account.**
+
+### 9.1 The user's data belongs to the user
+
+| Version | How it is protected |
+|---|---|
+| **v1 (browser only)** | All goals, phases, tasks, habits and reviews are saved **only on the user's own device** (localStorage / IndexedDB). They are never sent to any server, so the developer has nothing to see or edit. Export/import of a JSON file is the user's backup. |
+| **v2 (accounts & sync)** | Supabase login + **Row Level Security (RLS)**: the database itself refuses any request to read or write a row unless it belongs to the logged-in user. On top of that, **end-to-end encryption**: the plan is encrypted in the browser (AES-GCM, Web Crypto API) with a key made from a passphrase only the user knows, before it is uploaded. The database (and the developer who owns it) only ever holds scrambled text. If anyone changes that text, decryption fails and the app warns the user, so the data cannot be secretly edited either. |
+
+Trade-off to accept: with end-to-end encryption, a **forgotten passphrase cannot be recovered**
+by the developer. The app will show a one-time recovery code at sign-up for the user to keep.
+
+### 9.2 The developer controls the code, not the data
+
+- Only the developer can change the app's **code** (GitHub repo with protected `main`
+  branch; Vercel deploys only from that repo).
+- Code updates never touch user data; saved data has a version number, and the app
+  upgrades old data on the user's device when it loads.
+- No analytics, trackers or third-party scripts.
+- A strict **Content Security Policy** so injected scripts cannot run and steal data or keys.
+
+### 9.3 AI without cost to the developer: "bring your own key"
+
+The developer's API key is **never** used by the app, so nobody can spend the developer's money.
+
+- In **Settings → AI**, the user can paste **their own** Claude API key.
+- The key is stored only in **their** browser (with a "don't remember, ask each time" option)
+  and is sent only to Anthropic's API, directly from their browser.
+- No key? The whole app still works; the ✨ button explains how to add one.
+- Each AI request shows a short preview first ("This will use your API key — continue?"),
+  and the app limits itself to a few requests per minute to avoid accidental repeats.
+- Users should set a **monthly spend limit** on their own key in the Anthropic Console.
+
+If, later, the developer wants to **pay for users' AI** instead, that needs a server and must
+add: login required, a small daily limit per user (e.g. 5 breakdowns/day), a hard monthly
+spend limit on the developer's key, and the key kept only as a secret on the server. That is
+a version 2+ decision, not part of version 1.
 
 ---
 
-## 9. Build roadmap (version 1)
+## 10. Build roadmap (version 1)
 
 | Step | Deliverable |
 |---|---|
@@ -182,15 +222,16 @@ friendly "AI not set up" message.
 | 6 | Habits & streaks |
 | 7 | Progress calculation, animated progress bars, confetti and streak celebrations |
 | 8 | Phase review + carry unfinished goals forward |
-| 9 | AI goal breakdown: Vercel function + review-and-accept screen |
-| 10 | Polish: empty states, mobile layout, reduce-motion support, export/import, tests → deploy (**version 1 done**) |
+| 9 | AI goal breakdown: Settings → AI (user's own key), request preview, review-and-accept screen |
+| 10 | Polish: empty states, mobile layout, reduce-motion support, export/import, Content Security Policy, tests → deploy (**version 1 done**) |
 
-Then version 2 (accounts with Supabase, weekly layer, stats, reminders), then version 3 (AI coach).
+Then version 2 (accounts with Supabase + RLS + end-to-end encryption, weekly layer, stats,
+reminders), then version 3 (AI coach).
 
 ---
 
-## 10. Still open
+## 11. Still open
 
-- **App name** (ideas: "Stride 2027", "Yearline", "North Star").
+- **App name** — shortlist: *Chapters*, *Yearline*, *Kaizen Year*, *Plot & Plan*,
+  *Milestoned*, *Ascend*. Check the name is free (domain, app stores) before deciding.
 - **Accent colour** (e.g. calm indigo, fresh green, or warm coral).
-- **Claude API key**: needed only for step 9; can be set up when we get there.
