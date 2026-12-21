@@ -5,6 +5,7 @@ import { Card } from '../components/Card'
 import { ChapterGoalSelect } from '../components/ChapterGoalSelect'
 import { DateNav } from '../components/DateNav'
 import { EmptyState } from '../components/EmptyState'
+import { HabitsCard } from '../components/HabitsCard'
 import { Modal } from '../components/Modal'
 import { PageHeader } from '../components/PageHeader'
 import { ProgressBar } from '../components/ProgressBar'
@@ -65,6 +66,8 @@ export function TodayPage() {
               <ProgressBar value={Math.round((done / tasks.length) * 100)} label="Tasks done" size="md" className="mt-3" />
             </Card>
           )}
+
+          <HabitsCard date={date} today={today} />
 
           <AddTask key={date} chapterGoals={chapterGoals} yearly={yearly} onAdd={(title, link) => update((d) => addTask(d, date, title, link))} />
 
