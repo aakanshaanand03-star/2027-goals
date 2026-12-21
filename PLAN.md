@@ -184,6 +184,20 @@ by the developer. The app will show a one-time recovery code at sign-up for the 
 
 ### 9.2 The developer controls the code, not the data
 
+**Hard rule: there is no developer or admin access to anyone's plan.** Concretely:
+
+- **No admin panel** and no "edit user" feature. The app has no screen, API or database
+  query that lets the developer (or anyone other than the logged-in user) add, change or
+  delete a user's goals, phases, tasks, habits, reviews or profile details.
+- **No remote edits.** The app never downloads instructions or content that change a user's
+  saved data. Templates, quotes and categories are only *suggestions* the user chooses to add.
+- **Every change comes from the user's own action** on their own device (typing, ticking,
+  dragging, importing their own backup, or accepting an AI suggestion).
+- **AI suggestions are never auto-saved.** The user reviews and accepts each one.
+- **Open-source code**, so anyone can check that these rules are true.
+
+Code vs data:
+
 - Only the developer can change the app's **code** (GitHub repo with protected `main`
   branch; Vercel deploys only from that repo).
 - Code updates never touch user data; saved data has a version number, and the app
