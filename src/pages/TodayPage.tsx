@@ -15,7 +15,7 @@ import { celebrate } from '../lib/celebrate'
 import { currentStreak, STREAK_MILESTONES } from '../lib/habits'
 import { toast } from '../store/useToasts'
 import { goalsOfChapter } from '../lib/chapterGoals'
-import { chapterForDate, chapterLabel } from '../lib/chapters'
+import { chapterForDate, chapterLabel, chapterTiming } from '../lib/chapters'
 import { formatLong, isISODate, todayISO, type ISODate } from '../lib/dates'
 import { progressMessage } from '../lib/messages'
 import { TASK_TITLE_MAX } from '../lib/planData'
@@ -212,6 +212,7 @@ function ChapterPanel({ chapterId, chapterGoals }: { chapterId?: string; chapter
   const chapters = usePlanStore((s) => s.chapters)
   const progress = useProgress()
   const chapter = chapters.find((c) => c.id === chapterId)
+  const timing = chapter ? chapterTiming(chapter, todayISO()) : undefined
 
   if (!chapter) {
     return (
@@ -232,6 +233,11 @@ function ChapterPanel({ chapterId, chapterGoals }: { chapterId?: string; chapter
       <Link to={`/chapters?chapter=${chapter.id}`} className="mt-1 block font-semibold hover:underline">
         {chapterLabel(chapters, chapter)}
       </Link>
+      {timing?.kind === 'current' && timing.daysLeft <= 7 && (
+        <Link to={`/chapters?chapter=${chapter.id}`} className="mt-2 block rounded-lg bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800 hover:bg-amber-100 dark:bg-amber-950/60 dark:text-amber-300">
+          {timing.daysLeft === 0 ? 'Last day of this chapter' : `${timing.daysLeft} ${timing.daysLeft === 1 ? 'day' : 'days'} left`} — time for a quick review ✍️
+        </Link>
+      )}
       {chapterGoals.length === 0 ? (
         <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">No chapter goals yet.</p>
       ) : (

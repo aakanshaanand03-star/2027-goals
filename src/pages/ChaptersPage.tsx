@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Card } from '../components/Card'
 import { ChapterDialog } from '../components/ChapterDialog'
 import { ChapterGoals } from '../components/ChapterGoals'
+import { ChapterReview } from '../components/ChapterReview'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Modal } from '../components/Modal'
 import { ProgressBar } from '../components/ProgressBar'
@@ -71,6 +72,7 @@ export function ChaptersPage() {
           />
         )}
         {selected && <ChapterGoals key={`goals-${selected.id}`} chapter={selected} />}
+        {selected && <ChapterReview key={`review-${selected.id}`} chapter={selected} timing={chapterTiming(selected, today)} />}
 
         <div className="flex justify-center pt-4">
           <button type="button" className="text-sm text-stone-500 underline-offset-4 hover:text-stone-800 hover:underline dark:hover:text-stone-200" onClick={() => setChangingTemplate(true)}>
