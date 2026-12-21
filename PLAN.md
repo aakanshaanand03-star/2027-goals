@@ -243,6 +243,9 @@ a version 2+ decision, not part of version 1.
 | 9 | AI goal breakdown: Settings → AI (user's own key), request preview, review-and-accept screen |
 | 10 | Polish: empty states, mobile layout, reduce-motion support, export/import, Content Security Policy, tests → deploy (**version 1 done**) |
 
+**Status: steps 1–10 are done (version 1 complete, not yet online).** Deploying and buying a
+domain need the owner's go-ahead.
+
 Then version 2 (accounts with Supabase + RLS + end-to-end encryption, weekly layer, stats,
 reminders), then version 3 (AI coach).
 
@@ -250,6 +253,9 @@ reminders), then version 3 (AI coach).
 
 ## 11. Still open
 
-- **Visual redesign** — the user wants a different look; do this after all features are built.
+- **Visual redesign** — the user wants a different look; do this now that all features are built.
+- **More planning changes** — the user has more ideas for how planning should work.
+- **Going online** — deploy to Vercel and, if wanted, buy a domain (2027chapter.com was free
+  in December 2026, about $11.90 a year).
 
 - **Accent colour** (e.g. calm indigo, fresh green, or warm coral).

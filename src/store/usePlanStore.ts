@@ -20,7 +20,7 @@ type Actions = {
 export type PlanStore = PlanData & Actions
 
 /** Pull just the saved data out of the store (without the action functions). */
-const dataOf = (s: PlanStore): PlanData => ({
+export const dataOf = (s: PlanStore): PlanData => ({
   profile: s.profile,
   categories: s.categories,
   goals: s.goals,

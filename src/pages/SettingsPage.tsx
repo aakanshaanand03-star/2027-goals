@@ -2,6 +2,7 @@ import { ShieldCheck } from 'lucide-react'
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { AiSettings } from '../components/AiSettings'
+import { DataSettings } from '../components/DataSettings'
 import { Card } from '../components/Card'
 import { CategoryManager } from '../components/CategoryManager'
 import { NameSetting } from '../components/NameSetting'
@@ -40,6 +41,11 @@ export function SettingsPage() {
         <Card id="ai" className="scroll-mt-6">
           <h2 className="mb-3 font-semibold">AI planning</h2>
           <AiSettings />
+        </Card>
+
+        <Card>
+          <h2 className="mb-3 font-semibold">Your data</h2>
+          <DataSettings />
         </Card>
 
         <Card className="flex gap-4">
