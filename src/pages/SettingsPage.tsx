@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { AiSettings } from '../components/AiSettings'
 import { DataSettings } from '../components/DataSettings'
+import { InstallApp } from '../components/InstallApp'
 import { Card } from '../components/Card'
 import { CategoryManager } from '../components/CategoryManager'
 import { NameSetting } from '../components/NameSetting'
@@ -36,6 +37,11 @@ export function SettingsPage() {
             Choose light or dark, or follow your device.
           </p>
           <ThemeSwitcher id="settings" />
+        </Card>
+
+        <Card id="install" className="scroll-mt-6">
+          <h2 className="mb-3 font-semibold">Install the app</h2>
+          <InstallApp />
         </Card>
 
         <Card id="ai" className="scroll-mt-6">

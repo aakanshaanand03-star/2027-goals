@@ -255,6 +255,10 @@ reminders), then version 3 (AI coach).
 
 - **Visual redesign** — the user wants a different look; do this now that all features are built.
 - **More planning changes** — the user has more ideas for how planning should work.
+- **App stores** — the app is now an installable PWA (works offline). Store versions need it
+  online first. Play Store: wrap it as a Trusted Web Activity (Bubblewrap), Google Play developer
+  account ($25 once). App Store: wrap it with Capacitor, needs a Mac with Xcode and the Apple
+  Developer Program ($99 a year); Apple may reject apps that are mostly a website (guideline 4.2).
 - **Going online** — deploy to Vercel and, if wanted, buy a domain (2027chapter.com was free
   in December 2026, about $11.90 a year).
 

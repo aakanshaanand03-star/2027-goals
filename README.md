@@ -24,6 +24,21 @@ npm run dev
 
 Then open the address it prints (usually http://localhost:5173).
 
+## Install it as an app
+
+2027 Chapter is an installable web app (PWA): it gets its own icon, opens full screen and
+works offline. Once it is online:
+
+- **Android / Chrome / Edge (Windows, Mac, Linux, ChromeOS):** Settings → "Install app", or the
+  install icon in the address bar.
+- **iPhone / iPad:** open it in Safari → Share → Add to Home Screen.
+- **Mac Safari:** File → Add to Dock.
+
+To try it on your own computer before it is online: `npm install`, `npm run build`,
+`npm run preview`, open http://localhost:4173 in Chrome or Edge, and click the install icon.
+
+Play Store / App Store versions can wrap this same app later (see PLAN.md).
+
 ## Other commands
 
 | Command | What it does |
@@ -49,6 +64,8 @@ src/
   lib/aiClient.ts   the only file that calls the Claude API (loaded only when used)
 public/
   theme-init.js     sets dark mode before the page paints
+  manifest.webmanifest, icons/   app name and icons for installing
+  sw.js             service worker: lets the app open offline
 vercel.json         hosting: page routing + security headers (CSP)
 ```
 
