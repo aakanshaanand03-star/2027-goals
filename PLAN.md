@@ -243,8 +243,8 @@ a version 2+ decision, not part of version 1.
 | 9 | AI goal breakdown: Settings → AI (user's own key), request preview, review-and-accept screen |
 | 10 | Polish: empty states, mobile layout, reduce-motion support, export/import, Content Security Policy, tests → deploy (**version 1 done**) |
 
-**Status: steps 1–10 are done (version 1 complete, not yet online).** Deploying and buying a
-domain need the owner's go-ahead.
+**Status: steps 1–10 are done (version 1 complete).** Live at https://2027-chapter.vercel.app
+(Vercel free plan, since 21 Dec 2026). A custom domain is not bought yet.
 
 Then version 2 (accounts with Supabase + RLS + end-to-end encryption, weekly layer, stats,
 reminders), then version 3 (AI coach).
@@ -259,7 +259,7 @@ reminders), then version 3 (AI coach).
   online first. Play Store: wrap it as a Trusted Web Activity (Bubblewrap), Google Play developer
   account ($25 once). App Store: wrap it with Capacitor, needs a Mac with Xcode and the Apple
   Developer Program ($99 a year); Apple may reject apps that are mostly a website (guideline 4.2).
-- **Going online** — deploy to Vercel and, if wanted, buy a domain (2027chapter.com was free
+- **Custom domain** — if wanted, buy a domain (2027chapter.com was free
   in December 2026, about $11.90 a year).
 
 - **Accent colour** (e.g. calm indigo, fresh green, or warm coral).

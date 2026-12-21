@@ -11,6 +11,9 @@ categories · chapters with dates you can edit · chapter goals · a daily to-do
 with streaks · progress bars and celebrations · end-of-chapter review · "Plan with AI"
 (with your own Anthropic API key) · backup, restore and delete-all · light/dark theme.
 
+**Live app:** https://2027-chapter.vercel.app — open it on any phone or laptop and install it
+(see below). Every push to this repository's main branch goes live automatically on Vercel.
+
 See [PLAN.md](PLAN.md) for the full plan and roadmap.
 
 ## Run it on your computer
@@ -27,7 +30,7 @@ Then open the address it prints (usually http://localhost:5173).
 ## Install it as an app
 
 2027 Chapter is an installable web app (PWA): it gets its own icon, opens full screen and
-works offline. Once it is online:
+works offline. Open https://2027-chapter.vercel.app, then:
 
 - **Android / Chrome / Edge (Windows, Mac, Linux, ChromeOS):** Settings → "Install app", or the
   install icon in the address bar.
