@@ -106,7 +106,7 @@ export function deleteGoal(plan: PlanData, id: string, alsoDeleteLinked = false)
 }
 
 /** How many chapter goals and habits point at a yearly goal. */
-export function linkedToGoal(plan: PlanData, id: string): { chapterGoals: number; habits: number } {
+export function linkedToGoal(plan: Pick<PlanData, 'chapterGoals' | 'habits'>, id: string): { chapterGoals: number; habits: number } {
   return {
     chapterGoals: plan.chapterGoals.filter((g) => g.yearlyGoalId === id).length,
     habits: plan.habits.filter((h) => h.yearlyGoalId === id).length,

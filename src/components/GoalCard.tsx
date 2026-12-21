@@ -4,9 +4,12 @@ import { COLORS } from '../lib/colors'
 import type { Category, YearlyGoal } from '../lib/types'
 import { ui } from '../lib/ui'
 import { CategoryBadge } from './CategoryBadge'
+import { ProgressBar } from './ProgressBar'
 
-export function GoalCard({ goal, category, onToggle, onEdit, onDelete }: {
+export function GoalCard({ goal, category, progress, chapterGoalCount, onToggle, onEdit, onDelete }: {
   goal: YearlyGoal
+  progress: number
+  chapterGoalCount: number
   category: Category | undefined
   onToggle: () => void
   onEdit: () => void
@@ -53,6 +56,13 @@ export function GoalCard({ goal, category, onToggle, onEdit, onDelete }: {
             <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-stone-600 dark:text-stone-400">
               <Crosshair className="size-3.5" aria-hidden /> Target: {goal.target}
             </p>
+          )}
+          <div className="mt-3 flex items-center gap-3">
+            <ProgressBar value={progress} label={`${goal.title} progress`} className="flex-1" color={category ? COLORS[category.color].bar : COLORS.stone.bar} />
+            <span className="w-10 text-right text-xs font-medium text-stone-500 tabular-nums">{progress}%</span>
+          </div>
+          {chapterGoalCount === 0 && !done && (
+            <p className="mt-1 text-xs text-stone-500">Add chapter goals that support this to track progress.</p>
           )}
           {goal.why && (
             <p className="mt-3 border-l-2 border-stone-200 pl-3 text-sm whitespace-pre-line text-stone-600 italic dark:border-stone-700 dark:text-stone-400">

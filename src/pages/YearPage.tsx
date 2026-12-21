@@ -12,6 +12,8 @@ import { PageHeader } from '../components/PageHeader'
 import { Timeline } from '../components/Timeline'
 import { YearCountdown } from '../components/YearCountdown'
 import type { YearlyGoal } from '../lib/types'
+import { linkedToGoal } from '../lib/planData'
+import { useProgress } from '../hooks/useProgress'
 import { ui } from '../lib/ui'
 import { PLAN_YEAR } from '../lib/year'
 import { usePlanStore } from '../store/usePlanStore'
@@ -21,6 +23,10 @@ type Editing = { mode: 'closed' } | { mode: 'new' } | { mode: 'edit'; goal: Year
 export function YearPage() {
   const goals = usePlanStore((s) => s.goals)
   const chapters = usePlanStore((s) => s.chapters)
+  const chapterGoals = usePlanStore((s) => s.chapterGoals)
+  const habits = usePlanStore((s) => s.habits)
+  const progress = useProgress()
+  const [alsoDeleteLinked, setAlsoDeleteLinked] = useState(false)
   const categories = usePlanStore((s) => s.categories)
   const toggleGoalDone = usePlanStore((s) => s.toggleGoalDone)
   const deleteGoal = usePlanStore((s) => s.deleteGoal)
@@ -92,9 +98,14 @@ export function YearPage() {
                       key={goal.id}
                       goal={goal}
                       category={goal.categoryId ? categoryById.get(goal.categoryId) : undefined}
+                      progress={progress.yearlyGoal(goal.id)}
+                      chapterGoalCount={chapterGoals.filter((g) => g.yearlyGoalId === goal.id).length}
                       onToggle={() => toggleGoalDone(goal.id)}
                       onEdit={() => setEditing({ mode: 'edit', goal })}
-                      onDelete={() => setDeleting(goal)}
+                      onDelete={() => {
+                        setAlsoDeleteLinked(false)
+                        setDeleting(goal)
+                      }}
                     />
                   ))}
                 </AnimatePresence>
@@ -122,12 +133,35 @@ export function YearPage() {
         confirmLabel="Delete goal"
         onCancel={() => setDeleting(null)}
         onConfirm={() => {
-          if (deleting) deleteGoal(deleting.id)
+          if (deleting) deleteGoal(deleting.id, alsoDeleteLinked)
           setDeleting(null)
         }}
       >
-        “{deleting?.title}” will be removed. This can’t be undone.
+        <p>“{deleting?.title}” will be removed. This can’t be undone.</p>
+        {deleting && <LinkedChoice counts={linkedToGoal({ chapterGoals, habits }, deleting.id)} checked={alsoDeleteLinked} onChange={setAlsoDeleteLinked} />}
       </ConfirmDialog>
     </>
+  )
+}
+
+function LinkedChoice({ counts, checked, onChange }: {
+  counts: { chapterGoals: number; habits: number }
+  checked: boolean
+  onChange: (v: boolean) => void
+}) {
+  const parts = [
+    counts.chapterGoals > 0 && `${counts.chapterGoals} chapter ${counts.chapterGoals === 1 ? 'goal' : 'goals'}`,
+    counts.habits > 0 && `${counts.habits} ${counts.habits === 1 ? 'habit' : 'habits'}`,
+  ].filter(Boolean)
+  if (parts.length === 0) return null
+  return (
+    <div className="mt-4 rounded-xl bg-stone-50 p-3 dark:bg-stone-800/50">
+      <p>It is linked to {parts.join(' and ')}.</p>
+      <label className="mt-2 flex items-center gap-2 font-medium text-stone-800 dark:text-stone-200">
+        <input type="checkbox" className="size-4 accent-rose-600" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+        Delete them too
+      </label>
+      <p className="mt-1 text-xs">{checked ? 'They will be deleted.' : 'They will be kept, without a yearly goal.'}</p>
+    </div>
   )
 }

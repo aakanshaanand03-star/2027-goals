@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Card } from '../components/Card'
 import { ChapterDialog } from '../components/ChapterDialog'
+import { ChapterGoals } from '../components/ChapterGoals'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Modal } from '../components/Modal'
 import { PageHeader } from '../components/PageHeader'
@@ -67,6 +68,7 @@ export function ChaptersPage() {
             onDelete={() => setDeleting(selected)}
           />
         )}
+        {selected && <ChapterGoals key={`goals-${selected.id}`} chapter={selected} />}
 
         <div className="flex justify-center pt-4">
           <button type="button" className="text-sm text-stone-500 underline-offset-4 hover:text-stone-800 hover:underline dark:hover:text-stone-200" onClick={() => setChangingTemplate(true)}>
