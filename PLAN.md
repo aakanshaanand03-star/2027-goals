@@ -1,4 +1,6 @@
-# 2027 Goals Planner — Project Plan
+# 2027 Chapter — Project Plan
+
+> *Write your year, one chapter at a time.*
 
 A personal planning web app where one person sets goals for 2027 and breaks them
 down from the **whole year → custom-length phases (2–3 months) → each day**.
@@ -34,6 +36,7 @@ phase goal forward, and finishing phase goals moves the yearly goal forward.
 | Weekly level? | **Later.** Version 1 is year → phases → days. |
 | Extras in version 1 | **Goal categories, habits & streaks, phase review, AI goal breakdown.** |
 | Look and feel | **Clean and minimal, with smooth animations and gentle motivation.** |
+| App name | **2027 Chapter** — the year is the book, each phase is a chapter, each day is a page. In the app, phases are called **chapters** ("Chapter 1: Foundation"). |
 | Which year? | Built for any year, defaulting to 2027. |
 | Who can see/edit a plan? | **Only the user.** The developer controls the code, never the data (section 9). |
 | Who pays for AI? | **The user, with their own API key.** The developer's key is never used (section 9.3). |
@@ -246,6 +249,4 @@ reminders), then version 3 (AI coach).
 
 ## 11. Still open
 
-- **App name** — shortlist: *Chapters*, *Yearline*, *Kaizen Year*, *Plot & Plan*,
-  *Milestoned*, *Ascend*. Check the name is free (domain, app stores) before deciding.
 - **Accent colour** (e.g. calm indigo, fresh green, or warm coral).
