@@ -2,6 +2,7 @@ import { AnimatePresence } from 'framer-motion'
 import { Plus, Target } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AiBreakdownDialog } from '../components/AiBreakdownDialog'
 import { CategoryFilter, type Filter } from '../components/CategoryFilter'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { EmptyState } from '../components/EmptyState'
@@ -37,6 +38,7 @@ export function YearPage() {
   const [filter, setFilter] = useState<Filter>('all')
   const [editing, setEditing] = useState<Editing>({ mode: 'closed' })
   const [deleting, setDeleting] = useState<YearlyGoal | null>(null)
+  const [planning, setPlanning] = useState<YearlyGoal | null>(null)
 
   const categoryById = new Map(categories.map((c) => [c.id, c]))
   // If the chosen filter no longer matches anything (e.g. its last goal was deleted), show all.
@@ -112,6 +114,7 @@ export function YearPage() {
                         }
                       }}
                       onEdit={() => setEditing({ mode: 'edit', goal })}
+                      onPlanWithAi={() => setPlanning(goal)}
                       onDelete={() => {
                         setAlsoDeleteLinked(false)
                         setDeleting(goal)
@@ -136,6 +139,8 @@ export function YearPage() {
         defaultCategoryId={newGoalCategory}
         onClose={() => setEditing({ mode: 'closed' })}
       />
+
+      <AiBreakdownDialog goal={planning} onClose={() => setPlanning(null)} />
 
       <ConfirmDialog
         open={deleting !== null}

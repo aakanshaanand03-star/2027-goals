@@ -1,12 +1,12 @@
 import { motion } from 'framer-motion'
-import { Check, Crosshair, Pencil, Trash2 } from 'lucide-react'
+import { Check, Crosshair, Pencil, Sparkles, Trash2 } from 'lucide-react'
 import { COLORS } from '../lib/colors'
 import type { Category, YearlyGoal } from '../lib/types'
 import { ui } from '../lib/ui'
 import { CategoryBadge } from './CategoryBadge'
 import { ProgressBar } from './ProgressBar'
 
-export function GoalCard({ goal, category, progress, chapterGoalCount, onToggle, onEdit, onDelete }: {
+export function GoalCard({ goal, category, progress, chapterGoalCount, onToggle, onEdit, onDelete, onPlanWithAi }: {
   goal: YearlyGoal
   progress: number
   chapterGoalCount: number
@@ -14,6 +14,7 @@ export function GoalCard({ goal, category, progress, chapterGoalCount, onToggle,
   onToggle: () => void
   onEdit: () => void
   onDelete: () => void
+  onPlanWithAi: () => void
 }) {
   const done = goal.status === 'done'
   const stripe = category ? COLORS[category.color].bar : COLORS.stone.bar
@@ -62,7 +63,13 @@ export function GoalCard({ goal, category, progress, chapterGoalCount, onToggle,
             <span className="w-10 text-right text-xs font-medium text-stone-500 tabular-nums">{progress}%</span>
           </div>
           {chapterGoalCount === 0 && !done && (
-            <p className="mt-1 text-xs text-stone-500">Add chapter goals that support this to track progress.</p>
+            <p className="mt-1 text-xs text-stone-500">
+              Add chapter goals that support this to track progress, or{' '}
+              <button type="button" onClick={onPlanWithAi} className="font-medium text-accent-600 underline-offset-2 hover:underline dark:text-accent-400">
+                plan it with AI
+              </button>
+              .
+            </p>
           )}
           {goal.why && (
             <p className="mt-3 border-l-2 border-stone-200 pl-3 text-sm whitespace-pre-line text-stone-600 italic dark:border-stone-700 dark:text-stone-400">
@@ -72,6 +79,11 @@ export function GoalCard({ goal, category, progress, chapterGoalCount, onToggle,
         </div>
 
         <div className="-mt-1 -mr-2 flex shrink-0 gap-0.5 sm:opacity-0 sm:transition sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+          {!done && (
+            <button type="button" className={`${ui.ghostIcon} hover:!text-accent-600`} onClick={onPlanWithAi} aria-label={`Plan "${goal.title}" with AI`} title="Plan with AI">
+              <Sparkles className="size-4" aria-hidden />
+            </button>
+          )}
           <button type="button" className={ui.ghostIcon} onClick={onEdit} aria-label={`Edit "${goal.title}"`}>
             <Pencil className="size-4" aria-hidden />
           </button>

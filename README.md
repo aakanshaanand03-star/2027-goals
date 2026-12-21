@@ -48,4 +48,11 @@ src/
 
 - [x] Step 1 — setup, layout with tabs, light/dark theme
 - [x] Step 2 — welcome + name greeting, categories, yearly goals
-- [ ] Step 3 — chapters with editable dates
+- [x] Step 3 — chapters with editable dates
+- [x] Step 4 — chapter goals linked to yearly goals
+- [x] Step 5 — Today: daily to-do list
+- [x] Step 6 — habits and streaks
+- [x] Step 7 — progress bars and celebrations
+- [x] Step 8 — chapter review and carry forward
+- [x] Step 9 — AI goal breakdown with your own Anthropic API key
+- [ ] Step 10 — polish: export/import, security headers, final checks
