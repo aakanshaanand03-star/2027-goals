@@ -38,3 +38,11 @@ export function greeting(now: Date = new Date()): string {
   if (h < 17) return 'Good afternoon'
   return 'Good evening'
 }
+
+/** A short encouraging line that fits the time of day. */
+export function dayMessage(now: Date = new Date()): string {
+  const h = now.getHours()
+  if (h < 12) return 'Start your day by setting your goals, and make it a fruitful one.'
+  if (h < 17) return 'Keep going — a few focused hours can still make today fruitful.'
+  return 'Look back on today, and set yourself up for a great tomorrow.'
+}

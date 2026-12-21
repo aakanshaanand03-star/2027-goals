@@ -37,6 +37,7 @@ phase goal forward, and finishing phase goals moves the yearly goal forward.
 | Extras in version 1 | **Goal categories, habits & streaks, phase review, AI goal breakdown.** |
 | Look and feel | **Clean and minimal, with smooth animations and gentle motivation.** |
 | App name | **2027 Chapter** — the year is the book, each phase is a chapter, each day is a page. In the app, phases are called **chapters** ("Chapter 1: Foundation"). |
+| Greeting | On first open the app asks the user's name. Every time the app is opened it greets them ("Hello, Ankita 👋") with a time-of-day message and the quote of the day. |
 | Which year? | Built for any year, defaulting to 2027. |
 | Who can see/edit a plan? | **Only the user.** The developer controls the code, never the data (section 9). |
 | Who pays for AI? | **The user, with their own API key.** The developer's key is never used (section 9.3). |
@@ -232,7 +233,7 @@ a version 2+ decision, not part of version 1.
 | Step | Deliverable |
 |---|---|
 | 1 | Project setup (Vite, React, TS, Tailwind, Framer Motion), clean layout with the 3 tabs, light/dark theme |
-| 2 | Categories + yearly goals: add / edit / delete, saved in localStorage |
+| 2 | Welcome screen (name), greeting on every open, categories + yearly goals: add / edit / delete, saved in localStorage |
 | 3 | Phases: templates, custom dates with the no-gap/no-overlap rules, timeline bar |
 | 4 | Phase goals linked to yearly goals |
 | 5 | Today view: daily tasks, link to phase goals, move to tomorrow, greeting + daily quote |
@@ -248,5 +249,7 @@ reminders), then version 3 (AI coach).
 ---
 
 ## 11. Still open
+
+- **Visual redesign** — the user wants a different look; do this after all features are built.
 
 - **Accent colour** (e.g. calm indigo, fresh green, or warm coral).

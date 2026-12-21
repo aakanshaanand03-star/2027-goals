@@ -38,11 +38,14 @@ src/
   components/       shared pieces: side bar, tab bar, cards, theme switcher
   pages/            Year, Chapters, Today, Settings
   hooks/useTheme.ts light / dark / system theme, saved on this device
+  store/            the user's plan (Zustand), saved in this browser's localStorage
+  lib/planData.ts   pure functions that change the plan + tests
+  lib/quotes.ts     daily motivational lines
   lib/year.ts       date helpers (countdown, % of year, greeting) + tests
 ```
 
 ## Progress
 
 - [x] Step 1 — setup, layout with tabs, light/dark theme
-- [ ] Step 2 — categories + yearly goals
+- [x] Step 2 — welcome + name greeting, categories, yearly goals
 - [ ] Step 3 — chapters with editable dates
