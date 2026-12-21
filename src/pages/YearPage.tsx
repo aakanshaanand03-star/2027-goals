@@ -14,6 +14,9 @@ import { YearCountdown } from '../components/YearCountdown'
 import type { YearlyGoal } from '../lib/types'
 import { linkedToGoal } from '../lib/planData'
 import { useProgress } from '../hooks/useProgress'
+import { celebrate } from '../lib/celebrate'
+import { toast } from '../store/useToasts'
+import { OverallProgress } from '../components/OverallProgress'
 import { ui } from '../lib/ui'
 import { PLAN_YEAR } from '../lib/year'
 import { usePlanStore } from '../store/usePlanStore'
@@ -52,6 +55,7 @@ export function YearPage() {
       <div className="space-y-6">
         <GreetingCard />
         <YearCountdown />
+        {goals.length > 0 && <OverallProgress />}
         {chapters.length > 0 && (
           <Link to="/chapters" className="block rounded-2xl border border-stone-200/80 bg-white p-5 pt-7 shadow-sm transition hover:shadow-md dark:border-stone-800 dark:bg-stone-900" aria-label="Open chapters">
             <Timeline chapters={chapters} />
@@ -100,7 +104,13 @@ export function YearPage() {
                       category={goal.categoryId ? categoryById.get(goal.categoryId) : undefined}
                       progress={progress.yearlyGoal(goal.id)}
                       chapterGoalCount={chapterGoals.filter((g) => g.yearlyGoalId === goal.id).length}
-                      onToggle={() => toggleGoalDone(goal.id)}
+                      onToggle={() => {
+                        toggleGoalDone(goal.id)
+                        if (goal.status !== 'done') {
+                          celebrate('big')
+                          toast(`Goal achieved: ${goal.title}`, '🏆')
+                        }
+                      }}
                       onEdit={() => setEditing({ mode: 'edit', goal })}
                       onDelete={() => {
                         setAlsoDeleteLinked(false)

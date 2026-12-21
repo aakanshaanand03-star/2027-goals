@@ -3,6 +3,7 @@ import { NavLink, useLocation, useOutlet } from 'react-router-dom'
 import { Logo } from './Logo'
 import { NAV_ITEMS } from './nav'
 import { ThemeSwitcher } from './ThemeSwitcher'
+import { Toaster } from './Toaster'
 
 /**
  * Page frame: a side bar on wide screens, a bottom tab bar on phones,
@@ -72,6 +73,8 @@ export function AppShell() {
           </AnimatePresence>
         </main>
       </div>
+
+      <Toaster />
 
       {/* Bottom tab bar — phones */}
       <nav

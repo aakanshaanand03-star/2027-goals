@@ -11,6 +11,9 @@ import { PageHeader } from '../components/PageHeader'
 import { ProgressBar } from '../components/ProgressBar'
 import { TaskList } from '../components/TaskList'
 import { useProgress } from '../hooks/useProgress'
+import { celebrate } from '../lib/celebrate'
+import { currentStreak, STREAK_MILESTONES } from '../lib/habits'
+import { toast } from '../store/useToasts'
 import { goalsOfChapter } from '../lib/chapterGoals'
 import { chapterForDate, chapterLabel } from '../lib/chapters'
 import { formatLong, isISODate, todayISO, type ISODate } from '../lib/dates'
@@ -18,7 +21,7 @@ import { progressMessage } from '../lib/messages'
 import { TASK_TITLE_MAX } from '../lib/planData'
 import { quoteOfTheDay } from '../lib/quotes'
 import { addTask, deleteTask, moveTask, moveUnfinishedToNextDay, reorderTasks, tasksForDate, toggleTask, updateTask } from '../lib/tasks'
-import type { ChapterGoal, Task, YearlyGoal } from '../lib/types'
+import type { ChapterGoal, Habit, Task, YearlyGoal } from '../lib/types'
 import { ui } from '../lib/ui'
 import { dayMessage, greeting } from '../lib/year'
 import { usePlanStore } from '../store/usePlanStore'
@@ -40,6 +43,23 @@ export function TodayPage() {
   const [editing, setEditing] = useState<Task | null>(null)
 
   const isToday = date === today
+
+  const onToggleTask = (t: Task) => {
+    update((d) => toggleTask(d, t.id))
+    const after = tasksForDate(usePlanStore.getState(), date)
+    if (!t.done && after.length > 0 && after.every((x) => x.done)) {
+      celebrate('big')
+      toast(after.length === 1 ? 'Done! One step closer to your goals.' : `All ${after.length} tasks done — what a day!`, '🎉')
+    }
+  }
+
+  const onHabitTicked = (h: Habit) => {
+    const streak = currentStreak(h, today)
+    if (STREAK_MILESTONES.includes(streak)) {
+      celebrate('small')
+      toast(`${streak}-day streak on “${h.title}”! Keep it burning.`, '🔥')
+    }
+  }
   return (
     <>
       <PageHeader eyebrow={chapter ? chapterLabel(chapters, chapter) : formatLong(date)} title={isToday ? `${greeting(now)}, ${profile.name}!` : date < today ? 'Looking back' : 'Planning ahead'}>
@@ -67,7 +87,7 @@ export function TodayPage() {
             </Card>
           )}
 
-          <HabitsCard date={date} today={today} />
+          <HabitsCard date={date} today={today} onTicked={onHabitTicked} />
 
           <AddTask key={date} chapterGoals={chapterGoals} yearly={yearly} onAdd={(title, link) => update((d) => addTask(d, date, title, link))} />
 
@@ -79,7 +99,7 @@ export function TodayPage() {
             <TaskList
               tasks={tasks}
               chapterGoals={plan.chapterGoals}
-              onToggle={(t) => update((d) => toggleTask(d, t.id))}
+              onToggle={onToggleTask}
               onEdit={setEditing}
               onDelete={(t) => update((d) => deleteTask(d, t.id))}
               onReorder={(ids) => update((d) => reorderTasks(d, date, ids))}

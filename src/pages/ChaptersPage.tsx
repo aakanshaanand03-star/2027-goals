@@ -6,6 +6,8 @@ import { ChapterDialog } from '../components/ChapterDialog'
 import { ChapterGoals } from '../components/ChapterGoals'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Modal } from '../components/Modal'
+import { ProgressBar } from '../components/ProgressBar'
+import { useProgress } from '../hooks/useProgress'
 import { PageHeader } from '../components/PageHeader'
 import { TemplatePicker } from '../components/TemplatePicker'
 import { Timeline } from '../components/Timeline'
@@ -114,6 +116,7 @@ function ChapterHeader({ chapter, chapters, timing, onEdit, onSplit, onDelete }:
   onDelete: () => void
 }) {
   const days = lengthInDays(chapter.startDate, chapter.endDate)
+  const goalsPercent = useProgress().chapter(chapter.id)
   return (
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -138,6 +141,12 @@ function ChapterHeader({ chapter, chapters, timing, onEdit, onSplit, onDelete }:
           </button>
         </div>
       </div>
+      {goalsPercent !== null && (
+        <div className="mt-4 flex items-center gap-3">
+          <ProgressBar value={goalsPercent} label="Chapter goals progress" size="md" className="flex-1" />
+          <span className="text-sm font-medium tabular-nums">{goalsPercent}%</span>
+        </div>
+      )}
       {timing.kind === 'current' && (
         <div className="mt-4">
           <div className="h-1.5 overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">

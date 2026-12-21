@@ -14,6 +14,8 @@ import { GoalLinkSelect } from './GoalLinkSelect'
 import { Modal } from './Modal'
 import { ProgressBar } from './ProgressBar'
 import { useProgress } from '../hooks/useProgress'
+import { celebrate } from '../lib/celebrate'
+import { toast } from '../store/useToasts'
 
 /** The short-term goals of one chapter, grouped by the yearly goal they support. */
 export function ChapterGoals({ chapter }: { chapter: Chapter }) {
@@ -67,7 +69,13 @@ export function ChapterGoals({ chapter }: { chapter: Chapter }) {
                       <CheckButton
                         size="sm"
                         checked={g.status === 'done'}
-                        onToggle={() => update((d) => toggleChapterGoal(d, g.id))}
+                        onToggle={() => {
+                          update((d) => toggleChapterGoal(d, g.id))
+                          if (g.status !== 'done') {
+                            celebrate('small')
+                            toast(`Chapter goal done: ${g.title}`, '✅')
+                          }
+                        }}
                         label={g.status === 'done' ? `Mark "${g.title}" as not done` : `Mark "${g.title}" as done`}
                       />
                       <div className="min-w-0 flex-1">
