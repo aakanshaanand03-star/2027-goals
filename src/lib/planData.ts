@@ -1,5 +1,11 @@
+import { chaptersAreValid, sortChapters } from './chapters'
 import { isColorKey, type ColorKey } from './colors'
-import type { Category, GoalInput, PlanData, YearlyGoal } from './types'
+import { isISODate } from './dates'
+import { cleanMultiline, cleanText, newId } from './text'
+import type { Category, Chapter, ChapterGoal, ChapterReview, GoalInput, Habit, PlanData, Task, YearlyGoal } from './types'
+import { PLAN_YEAR } from './year'
+
+export { cleanText, newId }
 
 /**
  * Pure functions that change the user's plan. Each one takes the current data and
@@ -21,28 +27,20 @@ export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'personal', name: 'Personal', color: 'orange' },
 ]
 
+export const TASK_TITLE_MAX = 200
+export const REVIEW_TEXT_MAX = 2000
+
 export function emptyPlan(): PlanData {
-  return { profile: { name: '' }, categories: DEFAULT_CATEGORIES.map((c) => ({ ...c })), goals: [] }
-}
-
-export function newId(): string {
-  return crypto.randomUUID()
-}
-
-/** Collapse spaces and trim, then cut to `max` characters. */
-export function cleanText(value: string, max: number): string {
-  return value.replace(/\s+/g, ' ').trim().slice(0, max)
-}
-
-/** Like cleanText but keeps line breaks (for longer notes such as "why"). */
-function cleanMultiline(value: string, max: number): string {
-  return value
-    .split('\n')
-    .map((line) => line.replace(/[ \t]+/g, ' ').trim())
-    .join('\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim()
-    .slice(0, max)
+  return {
+    profile: { name: '' },
+    categories: DEFAULT_CATEGORIES.map((c) => ({ ...c })),
+    goals: [],
+    chapters: [],
+    chapterGoals: [],
+    tasks: [],
+    habits: [],
+    reviews: [],
+  }
 }
 
 // ---------- Profile ----------
@@ -83,8 +81,36 @@ export function toggleGoalDone(plan: PlanData, id: string): PlanData {
   }
 }
 
-export function deleteGoal(plan: PlanData, id: string): PlanData {
-  return { ...plan, goals: plan.goals.filter((g) => g.id !== id) }
+/**
+ * Delete a yearly goal. Chapter goals and habits linked to it are either unlinked (kept)
+ * or deleted too, as the user chooses. Tasks linked to deleted chapter goals are unlinked.
+ */
+export function deleteGoal(plan: PlanData, id: string, alsoDeleteLinked = false): PlanData {
+  const goals = plan.goals.filter((g) => g.id !== id)
+  if (!alsoDeleteLinked) {
+    return {
+      ...plan,
+      goals,
+      chapterGoals: plan.chapterGoals.map((g) => (g.yearlyGoalId === id ? { ...g, yearlyGoalId: null } : g)),
+      habits: plan.habits.map((h) => (h.yearlyGoalId === id ? { ...h, yearlyGoalId: null } : h)),
+    }
+  }
+  const removed = new Set(plan.chapterGoals.filter((g) => g.yearlyGoalId === id).map((g) => g.id))
+  return {
+    ...plan,
+    goals,
+    chapterGoals: plan.chapterGoals.filter((g) => !removed.has(g.id)),
+    tasks: plan.tasks.map((t) => (t.chapterGoalId && removed.has(t.chapterGoalId) ? { ...t, chapterGoalId: null } : t)),
+    habits: plan.habits.filter((h) => h.yearlyGoalId !== id),
+  }
+}
+
+/** How many chapter goals and habits point at a yearly goal. */
+export function linkedToGoal(plan: PlanData, id: string): { chapterGoals: number; habits: number } {
+  return {
+    chapterGoals: plan.chapterGoals.filter((g) => g.yearlyGoalId === id).length,
+    habits: plan.habits.filter((h) => h.yearlyGoalId === id).length,
+  }
 }
 
 // ---------- Categories ----------
@@ -158,5 +184,88 @@ export function sanitizePlan(raw: unknown): PlanData {
       })
     : []
 
-  return { profile: { name }, categories, goals }
+  const goalIds = new Set(goals.map((g) => g.id))
+
+  const rawChapters: Chapter[] = arrayOf(r.chapters, (o) =>
+    typeof o.id === 'string' && isISODate(o.startDate) && isISODate(o.endDate)
+      ? {
+          id: o.id,
+          title: str(o.title, 40),
+          focus: str(o.focus, 200),
+          startDate: o.startDate,
+          endDate: o.endDate,
+        }
+      : null,
+  )
+  // Chapters that break the rules (gaps, overlaps, wrong year) are dropped as a set.
+  const chapters = chaptersAreValid(rawChapters, PLAN_YEAR) ? sortChapters(rawChapters) : []
+  const chapterIds = new Set(chapters.map((c) => c.id))
+
+  const chapterGoals: ChapterGoal[] = arrayOf(r.chapterGoals, (o) =>
+    typeof o.id === 'string' && typeof o.chapterId === 'string' && chapterIds.has(o.chapterId) && str(o.title, GOAL_TITLE_MAX)
+      ? {
+          id: o.id,
+          chapterId: o.chapterId,
+          yearlyGoalId: typeof o.yearlyGoalId === 'string' && goalIds.has(o.yearlyGoalId) ? o.yearlyGoalId : null,
+          title: str(o.title, GOAL_TITLE_MAX),
+          status: o.status === 'done' ? 'done' : 'active',
+          createdAt: typeof o.createdAt === 'string' ? o.createdAt : new Date(0).toISOString(),
+        }
+      : null,
+  )
+  const chapterGoalIds = new Set(chapterGoals.map((g) => g.id))
+
+  const tasks: Task[] = arrayOf(r.tasks, (o) =>
+    typeof o.id === 'string' && isISODate(o.date) && str(o.title, TASK_TITLE_MAX)
+      ? {
+          id: o.id,
+          date: o.date,
+          title: str(o.title, TASK_TITLE_MAX),
+          done: o.done === true,
+          chapterGoalId: typeof o.chapterGoalId === 'string' && chapterGoalIds.has(o.chapterGoalId) ? o.chapterGoalId : null,
+          order: typeof o.order === 'number' && Number.isFinite(o.order) ? o.order : 0,
+          createdAt: typeof o.createdAt === 'string' ? o.createdAt : new Date(0).toISOString(),
+        }
+      : null,
+  )
+
+  const habits: Habit[] = arrayOf(r.habits, (o) =>
+    typeof o.id === 'string' && str(o.title, GOAL_TITLE_MAX)
+      ? {
+          id: o.id,
+          title: str(o.title, GOAL_TITLE_MAX),
+          yearlyGoalId: typeof o.yearlyGoalId === 'string' && goalIds.has(o.yearlyGoalId) ? o.yearlyGoalId : null,
+          doneDates: Array.isArray(o.doneDates) ? [...new Set(o.doneDates.filter(isISODate))].sort() : [],
+          createdAt: typeof o.createdAt === 'string' ? o.createdAt : new Date(0).toISOString(),
+        }
+      : null,
+  )
+
+  const reviews: ChapterReview[] = arrayOf(r.reviews, (o) =>
+    typeof o.chapterId === 'string' && chapterIds.has(o.chapterId)
+      ? {
+          chapterId: o.chapterId,
+          wentWell: typeof o.wentWell === 'string' ? cleanMultiline(o.wentWell, REVIEW_TEXT_MAX) : '',
+          didntWork: typeof o.didntWork === 'string' ? cleanMultiline(o.didntWork, REVIEW_TEXT_MAX) : '',
+          carryForward: typeof o.carryForward === 'string' ? cleanMultiline(o.carryForward, REVIEW_TEXT_MAX) : '',
+          updatedAt: typeof o.updatedAt === 'string' ? o.updatedAt : new Date(0).toISOString(),
+        }
+      : null,
+  ).filter((rev, i, all) => all.findIndex((x) => x.chapterId === rev.chapterId) === i)
+
+  return { profile: { name }, categories, goals, chapters, chapterGoals, tasks, habits, reviews }
+}
+
+/** Keep the items of an array that `parse` accepts (it returns null for bad ones). */
+function arrayOf<T>(value: unknown, parse: (o: Record<string, unknown>) => T | null): T[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((item) => {
+    if (!item || typeof item !== 'object') return []
+    const parsed = parse(item as Record<string, unknown>)
+    return parsed ? [parsed] : []
+  })
+}
+
+function str(value: unknown, max: number): string {
+  return typeof value === 'string' ? cleanText(value, max) : ''
 }

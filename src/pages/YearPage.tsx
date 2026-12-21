@@ -1,6 +1,7 @@
 import { AnimatePresence } from 'framer-motion'
 import { Plus, Target } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { CategoryFilter, type Filter } from '../components/CategoryFilter'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { EmptyState } from '../components/EmptyState'
@@ -8,6 +9,7 @@ import { GoalCard } from '../components/GoalCard'
 import { GoalDialog } from '../components/GoalDialog'
 import { GreetingCard } from '../components/GreetingCard'
 import { PageHeader } from '../components/PageHeader'
+import { Timeline } from '../components/Timeline'
 import { YearCountdown } from '../components/YearCountdown'
 import type { YearlyGoal } from '../lib/types'
 import { ui } from '../lib/ui'
@@ -18,6 +20,7 @@ type Editing = { mode: 'closed' } | { mode: 'new' } | { mode: 'edit'; goal: Year
 
 export function YearPage() {
   const goals = usePlanStore((s) => s.goals)
+  const chapters = usePlanStore((s) => s.chapters)
   const categories = usePlanStore((s) => s.categories)
   const toggleGoalDone = usePlanStore((s) => s.toggleGoalDone)
   const deleteGoal = usePlanStore((s) => s.deleteGoal)
@@ -43,6 +46,11 @@ export function YearPage() {
       <div className="space-y-6">
         <GreetingCard />
         <YearCountdown />
+        {chapters.length > 0 && (
+          <Link to="/chapters" className="block rounded-2xl border border-stone-200/80 bg-white p-5 pt-7 shadow-sm transition hover:shadow-md dark:border-stone-800 dark:bg-stone-900" aria-label="Open chapters">
+            <Timeline chapters={chapters} />
+          </Link>
+        )}
 
         <section aria-labelledby="goals-heading" className="space-y-4 pt-2">
           <div className="flex items-end justify-between gap-4">
